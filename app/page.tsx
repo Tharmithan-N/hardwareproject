@@ -1,65 +1,84 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import DashboardGrid from "./components/DashboardGrid";
+import RobotCard from "./components/RobotCard";
+import TelemetryCard from "./components/TelemetryCard";
+import HumanDetectionCard from "./components/HumanDetectionCard";
+import GPSInputForm from "./components/GPSInputForm";
+import ControlsPanel from "./components/ControlsPanel";
+import MapCard from "./components/MapCard";
+
+export default function HomePage() {
+  const robots = [
+    {
+      id: "bot1",
+      name: "Autonomous Bot 1",
+      status: "moving" as const,
+      batteryPct: 87,
+      lastSeen: new Date().toISOString(),
+      coord: { lat: 6.9271, lon: 79.8612 },
+    },
+    {
+      id: "bot2",
+      name: "Autonomous Bot 2",
+      status: "idle" as const,
+      batteryPct: 52,
+      lastSeen: new Date().toISOString(),
+      coord: { lat: 6.9275, lon: 79.8620 },
+    },
+  ];
+
+  const temperatureData = [28, 30, 31, 32, 33, 32, 31];
+  const coData = [5, 6, 7, 7, 8, 7, 6];
+
+  const handleSendTarget = (payload: { lat: number; lon: number; label?: string }) => {
+    alert(`Target sent:\nLat: ${payload.lat}\nLon: ${payload.lon}\nLabel: ${payload.label || "-"}`);
+  };
+
+  const handleCommand = (robotId: string, command: "start" | "pause" | "stop" | "return") => {
+    alert(`Command "${command}" sent to robot ${robotId}`);
+  };
+
+  const humanData = [
+    {
+      detected: true,
+      confidence: 92.5,
+      at: new Date().toISOString(),
+      snapshotUrl: "https://via.placeholder.com/150",
+    },
+    {
+      detected: false,
+      confidence: 0,
+      at: new Date().toISOString(),
+    },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <DashboardGrid>
+      {/* Robot Cards */}
+      {robots.map((robot) => (
+        <RobotCard key={robot.id} {...robot} onClick={(id) => alert(`Clicked ${id}`)} />
+      ))}
+
+      {/* Telemetry Cards */}
+      <TelemetryCard label="Temperature" value={32} unit="°C" status="warn" trend={temperatureData} />
+      <TelemetryCard label="Carbon Monoxide" value={7} unit="ppm" status="ok" trend={coData} />
+      <TelemetryCard label="Humidity" value="45%" status="info" />
+
+      {/* Human Detection */}
+      {humanData.map((data, idx) => (
+        <HumanDetectionCard key={idx} {...data} />
+      ))}
+
+      {/* GPS Input Form */}
+      <GPSInputForm onSendTarget={handleSendTarget} />
+
+      {/* Controls Panel */}
+      <ControlsPanel robotId="bot1" onCommand={handleCommand} />
+
+      {/* Map Cards */}
+      <MapCard robotName="Autonomous Bot 1" currentCoord={robots[0].coord!} targetCoord={{ lat: 6.928, lon: 79.8625 }} />
+      <MapCard robotName="Autonomous Bot 2" currentCoord={robots[1].coord!} />
+    </DashboardGrid>
   );
 }
